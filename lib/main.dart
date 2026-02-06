@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'data/local/app_database.dart';
 import 'data/local/sqlite_persistence.dart';
 import 'features/library/library_module.dart';
+import 'features/library/library_screen.dart';
 import 'features/offline_cache/offline_cache_module.dart';
 import 'features/reader/reader_module.dart';
 import 'features/sync/sync_module.dart';
@@ -26,7 +27,7 @@ Future<AppModules> initializeModules() async {
   final database = await AppDatabase.open();
   final persistence = SqlitePersistence(database);
   return (
-    library: LibraryModule.bootstrap(persistence: persistence),
+    library: await LibraryModule.bootstrap(persistence: persistence),
     reader: ReaderModule.bootstrap(persistence: persistence),
     tts: TtsModule.bootstrap(persistence: persistence),
     sync: SyncModule.bootstrap(persistence: persistence),
@@ -57,6 +58,13 @@ class HolyBananaApp extends StatelessWidget {
             _ModuleTile(
               title: 'Library',
               description: modules.library.description,
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => LibraryScreen(module: modules.library),
+                  ),
+                );
+              },
             ),
             _ModuleTile(
               title: 'Reader',
@@ -82,10 +90,15 @@ class HolyBananaApp extends StatelessWidget {
 }
 
 class _ModuleTile extends StatelessWidget {
-  const _ModuleTile({required this.title, required this.description});
+  const _ModuleTile({
+    required this.title,
+    required this.description,
+    this.onTap,
+  });
 
   final String title;
   final String description;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -93,6 +106,8 @@ class _ModuleTile extends StatelessWidget {
       child: ListTile(
         title: Text(title),
         subtitle: Text(description),
+        trailing: onTap == null ? null : const Icon(Icons.chevron_right),
+        onTap: onTap,
       ),
     );
   }
