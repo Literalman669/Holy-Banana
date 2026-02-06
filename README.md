@@ -1,2 +1,3 @@
 # Holy-Banana
-I make good bana
+
+Flutter-based reader app targeting iOS and Windows.
